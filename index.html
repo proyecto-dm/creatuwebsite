@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto D&M - Diseño y Desarrollo Web</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Audiowide&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Variables de Color y Estilos Base --- */
+        :root {
+            --color-primario: #0a192f; /* Azul oscuro marino */
+            --color-secundario: #172a45; /* Azul un poco más claro */
+            --color-texto: #ccd6f6; /* Texto claro */
+            --color-texto-secundario: #8892b0; /* Texto más suave */
+            --color-acento: #64ffda; /* Turquesa/Menta */
+            --font-principal: 'Poppins', sans-serif;
+        }
+
+        /* --- Reseteo y Estilos Globales --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-principal);
+            background-color: var(--color-primario);
+            color: var(--color-texto);
+            line-height: 1.6;
+            overflow-x: hidden; /* Previene scroll horizontal */
+        }
+        
+        /* --- Estilo para el Canvas de Fondo --- */
+        #tech-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Lo coloca detrás de todo el contenido */
+            filter: blur(2px); /* Desenfoque añadido */
+            transform: scale(1.1); /* Evita bordes duros por el blur */
+        }
+
+        section {
+            padding: 100px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative; /* Asegura que el contenido esté sobre el canvas */
+            z-index: 1;
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            color: var(--color-texto);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--color-acento);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        p {
+            color: var(--color-texto-secundario);
+            font-size: 1.1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--color-acento);
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: #fff;
+        }
+
+        /* --- Header y Navegación --- */
+        .header {
+            background-color: rgba(10, 25, 47, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: top 0.3s;
+        }
+
+        .logo {
+            font-family: 'Audiowide', sans-serif; /* Nueva fuente */
+            font-size: 1.7rem; /* Ligeramente más grande */
+            background: linear-gradient(90deg, var(--color-acento), #fff); /* Gradiente */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px rgba(100, 255, 218, 0.3); /* Sutil resplandor */
+            transition: text-shadow 0.3s ease;
+        }
+
+        .logo:hover {
+            text-shadow: 0 0 15px rgba(100, 255, 218, 0.7); /* Resplandor más intenso al pasar el mouse */
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+
+        .hamburger div {
+            width: 25px;
+            height: 3px;
+            background-color: var(--color-acento);
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Sección de Inicio (Hero) --- */
+        #inicio {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        #inicio h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem); /* Tamaño de fuente adaptable */
+            margin-bottom: 1rem;
+        }
+
+        #inicio p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 1rem;
+        }
+        
+        .price-highlight {
+            font-weight: 700;
+            color: var(--color-acento);
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- Estilos de Botones Llamativos --- */
+        .cta-button, .contact-link {
+            font-weight: 600;
+            border-radius: 8px;
+            background-color: var(--color-acento);
+            color: var(--color-primario);
+            border: 3px solid var(--color-acento);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            animation: neon-border-pulse 2.5s infinite ease-in-out;
+            box-shadow: 0 0 5px rgba(100, 255, 218, 0.5);
+        }
+
+        .cta-button {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            padding: 1rem 1.5rem;
+        }
+
+        .cta-button:hover, .contact-link:hover {
+            transform: scale(1.05) translateY(-3px);
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.8), 0 0 25px rgba(100, 255, 218, 0.5);
+            color: var(--color-primario);
+        }
+        
+        .contact-link svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--color-primario); /* Color del SVG dentro del botón */
+        }
+
+
+        /* --- Sección de Servicios --- */
+        .servicios-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .servicio-card {
+            background-color: var(--color-secundario);
+            padding: 2.5rem 2rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .servicio-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .servicio-card .icon {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1.5rem;
+            stroke: var(--color-acento);
+        }
+
+        .servicio-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-texto);
+        }
+
+        /* --- Sección de Contacto --- */
+        #contacto {
+            text-align: center;
+        }
+
+        #contacto p {
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 2rem 5%;
+            color: var(--color-texto-secundario);
+            font-size: 0.9rem;
+        }
+
+        /* --- Media Queries para Responsividad --- */
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                position: fixed;
+                right: 0;
+                top: 0;
+                height: 100vh;
+                background-color: var(--color-secundario);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 60%;
+                transform: translateX(100%);
+                transition: transform 0.5s ease-in-out;
+            }
+
+            .nav-links.nav-active {
+                transform: translateX(0%);
+            }
+            
+            .nav-links li {
+                opacity: 0;
+            }
+
+            .hamburger {
+                display: block;
+                z-index: 1001; /* Para que esté sobre el menú */
+            }
+            
+            .toggle .line1 {
+                transform: rotate(-45deg) translate(-5px, 6px);
+            }
+            .toggle .line2 {
+                opacity: 0;
+            }
+            .toggle .line3 {
+                transform: rotate(45deg) translate(-5px, -6px);
+            }
+        }
+        
+        @keyframes navLinkFade {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0px);
+            }
+        }
+        
+        @keyframes neon-border-pulse {
+            0% {
+                border-color: var(--color-acento);
+                box-shadow: 0 0 5px rgba(100, 255, 218, 0.5);
+            }
+            50% {
+                border-color: #fff;
+                box-shadow: 0 0 10px rgba(100, 255, 218, 0.7);
+            }
+            100% {
+                border-color: var(--color-acento);
+                box-shadow: 0 0 5px rgba(100, 255, 218, 0.5);
+            }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <!-- Canvas para el fondo animado -->
+    <canvas id="tech-background"></canvas>
+
+    <!-- Header y Navegación -->
+    <header class="header">
+        <a href="#inicio" class="logo">Proyecto D&M</a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+        <div class="hamburger">
+            <div class="line1"></div>
+            <div class="line2"></div>
+            <div class="line3"></div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Sección de Inicio (Hero) -->
+        <section id="inicio">
+            <h1>Diseñamos Páginas Web que Conectan con tus Clientes</h1>
+            <p>Creamos soluciones digitales a tu medida: atractivas, funcionales y optimizadas para crecer.</p>
+            <p class="price-highlight">¡Y tenemos el mejor precio del mercado!</p>
+            <a href="#contacto" class="cta-button">Quiero mi Página Web</a>
+        </section>
+
+        <!-- Sección de Servicios -->
+        <section id="servicios">
+            <h2>Nuestros Servicios</h2>
+            <div class="servicios-container">
+                <div class="servicio-card">
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.998 15.998 0 011.622-3.385m5.043.025a15.998 15.998 0 001.622-3.385m3.388 1.62a15.998 15.998 0 00-1.62-3.385m-5.043-.025a15.998 15.998 0 01-3.388-1.621m-1.622 5.043a15.998 15.998 0 01-1.622 3.385m3.388-1.622a15.998 15.998 0 00-3.388 1.622m5.043.025a15.998 15.998 0 01-1.622 3.385M12 21a9 9 0 100-18 9 9 0 000 18z" />
+                    </svg>
+                    <h3>Diseño Web a Medida</h3>
+                    <p>Sitios únicos y personalizados que reflejan la identidad de tu marca y atraen a tu público objetivo.</p>
+                </div>
+                <div class="servicio-card">
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                    </svg>
+                    <h3>Optimización y Mantenimiento</h3>
+                    <p>Aseguramos que tu web sea rápida, segura y esté siempre actualizada para ofrecer la mejor experiencia.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Contacto -->
+        <section id="contacto">
+            <h2>Hablemos de tu Proyecto</h2>
+            <p>Envíanos un mensaje o contáctanos directamente. Estamos listos para ayudarte a dar el siguiente paso.</p>
+            <div class="contact-links">
+                <a href="https://wa.me/584129301103?text=Hola!%20quisiera%20crear%20una%20p%C3%A1gina%20web%20para%20mi%20negocio" target="_blank" class="contact-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                    Chatea con nosotros (Opción 1)
+                </a>
+                <a href="https://wa.me/584124165937?text=Hola!%20quisiera%20crear%20una%20p%C3%A1gina%20web%20para%20mi%20negocio" target="_blank" class="contact-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                    Chatea con nosotros (Opción 2)
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Proyecto D&M. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // --- Lógica para el Menú Hamburguesa en Móvil ---
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        const links = document.querySelectorAll('.nav-links li');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('nav-active');
+            hamburger.classList.toggle('toggle');
+
+            links.forEach((link, index) => {
+                if (link.style.animation) {
+                    link.style.animation = '';
+                } else {
+                    link.style.animation = `navLinkFade 0.5s ease forwards ${index / 7 + 0.3}s`;
+                }
+            });
+        });
+        
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                if(navLinks.classList.contains('nav-active')) {
+                    navLinks.classList.remove('nav-active');
+                    hamburger.classList.remove('toggle');
+                     links.forEach(link => link.style.animation = '');
+                }
+            });
+        });
+
+        // --- Lógica para el Fondo Animado ---
+        const canvas = document.getElementById('tech-background');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray;
+
+        // Ajustar tamaño del canvas al de la ventana
+        function setCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+
+        // Obtener posición del ratón
+        const mouse = {
+            x: null,
+            y: null,
+            radius: (canvas.height / 120) * (canvas.width / 120)
+        }
+
+        window.addEventListener('mousemove', function(event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        
+        window.addEventListener('mouseout', function() {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+
+        // Crear partícula
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            // Método para dibujar la partícula
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = 'rgba(100, 255, 218, 0.5)';
+                ctx.fill();
+            }
+            // Chequear posición de la partícula y moverla
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        // Crear array de partículas
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 0.4) - 0.2;
+                let directionY = (Math.random() * 0.4) - 0.2;
+                let color = 'rgba(100, 255, 218, 0.5)';
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        // Conectar partículas cercanas
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) +
+                                   ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width/7) * (canvas.height/7)) {
+                        opacityValue = 1 - (distance/20000);
+                        ctx.strokeStyle = 'rgba(100, 255, 218,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Bucle de animación
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        // Evento de redimensionar ventana
+        window.addEventListener('resize', function() {
+            setCanvasSize();
+            mouse.radius = (canvas.height / 120) * (canvas.width / 120);
+            init();
+        });
+
+        init();
+        animate();
+
+    </script>
+</body>
+</html>
